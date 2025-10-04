@@ -131,7 +131,14 @@ exporters:
     logs_index: otel-logs
     logs_index_time_format: "yyyy-MM-dd"
     http:
-      endpoint: "http://opensearch:9200"
+      # Original endpoint (local opensearch):
+      # endpoint: "http://opensearch:9200"
+      # Custom ElasticSearch endpoint:
+      endpoint: "http://elasticsearch.obs.orb.local:9200"
+      headers:
+        # Using environment variable for API Key (set ELASTICSEARCH_API_KEY in .env.override)
+        # Format: Authorization: ApiKey <your_base64_encoded_api_key>
+        Authorization: "ApiKey ${env:ELASTICSEARCH_API_KEY}"
       tls:
         insecure: true
 processors:

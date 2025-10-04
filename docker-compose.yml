@@ -804,8 +804,8 @@ services:
     depends_on:
       jaeger:
         condition: service_started
-      opensearch:
-        condition: service_healthy
+      # opensearch:
+      #   condition: service_healthy
     logging: *logging
     environment:
       - FRONTEND_PROXY_ADDR
@@ -818,6 +818,7 @@ services:
       - POSTGRES_HOST
       - POSTGRES_PORT
       - POSTGRES_PASSWORD
+      - ELASTICSEARCH_API_KEY
       - GOMEMLIMIT=160MiB
 
   # Prometheus
