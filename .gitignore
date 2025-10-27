@@ -56,3 +56,5 @@ test/tracetesting/tracetesting-vars.yaml
 
 # Keep local secrets out of version control
 .env.override
+
+snapshots

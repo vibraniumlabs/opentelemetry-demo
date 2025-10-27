@@ -131,16 +131,25 @@ exporters:
     logs_index: otel-logs
     logs_index_time_format: "yyyy-MM-dd"
     http:
-      # Original endpoint (local opensearch):
-      # endpoint: "http://opensearch:9200"
-      # Custom ElasticSearch endpoint:
+      endpoint: "http://opensearch:9200"
+      tls:
+        insecure: true
+  opensearch/elasticsearch:
+    logs_index: otel-logs
+    logs_index_time_format: "yyyy-MM-dd"
+    http:
       endpoint: "http://elasticsearch.obs.orb.local:9200"
       headers:
-        # Using environment variable for API Key (set ELASTICSEARCH_API_KEY in .env.override)
-        # Format: Authorization: ApiKey <your_base64_encoded_api_key>
         Authorization: "ApiKey ${env:ELASTICSEARCH_API_KEY}"
       tls:
         insecure: true
+  # File exporters for static data snapshots
+  file/logs_json:
+    path: /var/out/logs.ndjson
+  file/metrics_json:
+    path: /var/out/metrics.ndjson
+  file/traces_json:
+    path: /var/out/traces.ndjson
 processors:
   batch:
   memory_limiter:
@@ -166,15 +175,15 @@ service:
     traces:
       receivers: [otlp]
       processors: [resourcedetection, memory_limiter, transform, batch]
-      exporters: [otlp, debug, spanmetrics]
+      exporters: [otlp, debug, spanmetrics, file/traces_json]
     metrics:
       receivers: [docker_stats, httpcheck/frontend-proxy, hostmetrics, nginx, otlp, postgresql, redis, spanmetrics]
       processors: [resourcedetection, memory_limiter, batch]
-      exporters: [otlphttp/prometheus, debug]
+      exporters: [otlphttp/prometheus, debug, file/metrics_json]
     logs:
       receivers: [otlp]
       processors: [resourcedetection, memory_limiter, batch]
-      exporters: [opensearch, debug]
+      exporters: [opensearch, opensearch/elasticsearch, debug, file/logs_json]
   telemetry:
     metrics:
       level: detailed
